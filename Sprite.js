@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (contact) {
       contact.href =
-        "mailto:YOUR_EMAIL@example.com?subject=" +
+        "mailto:rm2071712@gmail.com?subject=" +
         encodeURIComponent("Website Order: " + product);
     }
 
