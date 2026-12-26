@@ -1,96 +1,136 @@
 
-const modal = document.getElementById("purchaseModal");
-const modalTitle = document.getElementById("modalTitle");
-const contactSeller = document.getElementById("contactSeller");
-const upiId = "rm2071712@okhdfcbank";
 
-// Change this email address to your real business contact email before publishing.
-const sellerEmail = "hello@example.com";
+document.addEventListener("DOMContentLoaded", function () {
 
-document.getElementById("year").textContent = new Date().getFullYear();
-contactSeller.href = `mailto:${sellerEmail}?subject=${encodeURIComponent("Website purchase enquiry")}`;
+  // ELEMENTS
+  const modal = document.getElementById("purchaseModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const closeModal = document.getElementById("closeModal");
+  const doneButton = document.getElementById("doneButton");
+  const copyUpi = document.getElementById("copyUpi");
+  const copyStatus = document.getElementById("copyStatus");
+  const menuToggle = document.getElementById("menuToggle");
+  const nav = document.getElementById("mainNav");
 
-function openPurchase(product) {
-  modalTitle.textContent = product;
-  contactSeller.href = `mailto:${sellerEmail}?subject=${encodeURIComponent("Enquiry: " + product)}`;
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-}
+  const upiId = "rm2071712@okhdfcbank";
 
-function closePurchase() {
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
-}
-
-document.querySelectorAll(".buy-btn").forEach(button => {
-  button.addEventListener("click", () => openPurchase(button.dataset.product));
-});
-
-document.getElementById("closeModal").addEventListener("click", closePurchase);
-document.getElementById("doneButton").addEventListener("click", closePurchase);
-
-modal.addEventListener("click", event => {
-  if (event.target === modal) closePurchase();
-});
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closePurchase();
-});
-
-document.getElementById("copyUpi").addEventListener("click", async () => {
-  const status = document.getElementById("copyStatus");
-
-  try {
-    await navigator.clipboard.writeText(upiId);
-    status.textContent = "UPI ID copied.";
-  } catch {
-    status.textContent = "Copy unavailable here. Please copy the UPI ID shown above.";
+  // FOOTER YEAR
+  const year = document.getElementById("year");
+  if (year) {
+    year.textContent = new Date().getFullYear();
   }
-});
 
-const menuToggle = document.getElementById("menuToggle");
-const nav = document.getElementById("mainNav");
+  // OPEN PURCHASE WINDOW
+  function openPurchase(product) {
+    if (!modal || !modalTitle) return;
 
-menuToggle.addEventListener("click", () => {
-  const opened = nav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(opened));
-});
+    modalTitle.textContent = product;
 
-nav.querySelectorAll("a").forEach(link =>
-  link.addEventListener("click", () => {
-    nav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  })
-);
+    const contact = document.getElementById("contactSeller");
 
-function toggleDesignMenu() {
-  document.getElementById("designMenu")
-    .classList.toggle("active");
-}
+    if (contact) {
+      contact.href =
+        "mailto:YOUR_EMAIL@example.com?subject=" +
+        encodeURIComponent("Website Order: " + product);
+    }
 
-function filterDesigns(category) {
-  document.querySelectorAll(".design-card").forEach(card => {
-    card.style.display =
-      category === "all" ||
-      card.dataset.category === category
-        ? "block" : "none";
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  // CLOSE PURCHASE WINDOW
+  function closePurchase() {
+    if (!modal) return;
+
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  // BUY BUTTONS
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest(".buy-btn");
+
+    if (button) {
+      event.preventDefault();
+      openPurchase(
+        button.dataset.product || "Website Design"
+      );
+    }
   });
 
-  document.getElementById("designMenu")
-    .classList.remove("active");
-}
+  // CLOSE BUTTONS
+  if (closeModal) {
+    closeModal.addEventListener("click", closePurchase);
+  }
 
-function changePreviewFont() {
-  const font = document.getElementById("fontSelector").value;
+  if (doneButton) {
+    doneButton.addEventListener("click", closePurchase);
+  }
 
-  document.querySelectorAll(".preview").forEach(preview => {
-    preview.style.fontFamily = font;
+  if (modal) {
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) closePurchase();
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closePurchase();
   });
-}
 
-function selectDesign(name) {
-  alert("Selected design: " + name +
-    "\nFull website preview and purchase can be connected here.");
-}
+  // COPY UPI ID
+  if (copyUpi) {
+    copyUpi.addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(upiId);
+
+        if (copyStatus) {
+          copyStatus.textContent = "UPI ID copied successfully!";
+        }
+      } catch (error) {
+        if (copyStatus) {
+          copyStatus.textContent =
+            "Please copy UPI ID manually: " + upiId;
+        }
+      }
+    });
+  }
+
+  // MOBILE MENU
+  if (menuToggle && nav) {
+    menuToggle.addEventListener("click", function () {
+      const opened = nav.classList.toggle("open");
+
+      menuToggle.setAttribute(
+        "aria-expanded",
+        String(opened)
+      );
+    });
+
+    nav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        nav.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  // HOW TO PURCHASE SHORTCUT
+  document.querySelectorAll('a[href="#how"]').forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      const section = document.getElementById("how");
+
+      if (section) {
+        event.preventDefault();
+        section.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+    });
+  });
+
+  console.log("RISHI_FX WEBSTUDIO: All functions initialized!");
+
+});
